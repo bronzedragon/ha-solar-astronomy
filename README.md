@@ -1,4 +1,4 @@
-# Solar Astronomy 0.1.1 — development prototype
+# Solar Astronomy 0.2.0 — development prototype
 
 A custom Home Assistant integration that augments the native Sun integration using Skyfield and JPL DE440s.
 
@@ -18,3 +18,6 @@ Prototype, not production validated. Solar eclipses are the next priority: globa
 
 # ha-solar-astronomy
 Solar Astronomy
+
+## Experimental global eclipses
+DE440s new-moon searches minimize apparent shadow-axis distance. Spherical Earth and fixed solar/lunar radii approximate shadow intersection; hybrid candidates and uncertain grazing cases are not definitive classifications. Next global eclipse timestamp and a separate global calendar are exposed. No local visibility, contact times, or production accuracy claims. Validate against NASA GSFC eclipse catalogs before automation use: https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html
