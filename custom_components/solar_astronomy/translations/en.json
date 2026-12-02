@@ -1,0 +1,1 @@
+{"config":{"step":{"user":{"title":"Solar Astronomy","description":"Calculate solar events using your Home Assistant location and a local JPL ephemeris."}},"abort":{"already_configured":"Solar Astronomy is already configured."}}}
