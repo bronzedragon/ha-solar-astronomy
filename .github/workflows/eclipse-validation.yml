@@ -1,0 +1,19 @@
+name: Eclipse reference validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install skyfield==1.54 pytest
+      - uses: actions/cache@v4
+        with:
+          path: de440s.bsp
+          key: jpl-de440s-v1
+      - run: python -m pytest -v tests/test_eclipse_catalog.py
