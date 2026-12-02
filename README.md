@@ -1,6 +1,6 @@
 <p align="center"><img src="custom_components/solar_astronomy/brand/icon@2x.png" width="128" alt="Solar Astronomy brand icon"></p>
 
-# Solar Astronomy 0.2.2 — development prototype
+# Solar Astronomy 0.2.3 — development prototype
 
 A custom Home Assistant integration that augments the native Sun integration using Skyfield and JPL DE440s.
 
@@ -25,4 +25,4 @@ Solar Astronomy
 DE440s new-moon searches minimize apparent shadow-axis distance. Spherical Earth and fixed solar/lunar radii approximate shadow intersection; hybrid candidates and uncertain grazing cases are not definitive classifications. Next global eclipse timestamp and a separate global calendar are exposed. Local visibility is experimental; contact times and production accuracy validation remain pending. Validate against NASA GSFC eclipse catalogs before automation use: https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html
 
 ## Local solar eclipses (experimental)
-WGS84 topocentric apparent Sun/Moon disks determine local partial, total or annular visibility. Uses HA latitude, longitude and elevation, refreshes on location change and every 30 days, with a ten-year rolling search. Local timestamp and type sensors plus a separate local calendar are provided. Geometric upper-limb horizon only: no terrain, refraction, weather or contact times. Horizon-grazing predictions and magnitude maxima need further validation. No matching eclipse within the search window yields unknown.
+WGS84 topocentric apparent Sun/Moon disks determine local partial, total or annular visibility. Uses HA latitude, longitude and elevation, refreshes on location change and every 30 days, with a ten-year rolling search. Local timestamp and type sensors plus a separate local calendar are provided. Local eclipses must reach a geometric solar-centre altitude of at least two apparent solar diameters (typically about 1.0–1.1 degrees) while disks overlap. The threshold varies with the calculated solar angular size. Eclipses starting below the threshold qualify only if they later reach it before eclipse end. The local timestamp is the approximate best observable magnitude within this interval. No terrain, refraction, weather or contact times. Very short eligible intervals may be missed by the one-minute search sampling. No matching eclipse within the search window yields unknown.
