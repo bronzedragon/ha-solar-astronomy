@@ -39,7 +39,7 @@ class LocalEclipseCalendar(CoordinatorEntity,CalendarEntity):
     _attr_name='Solar Eclipses Local'
     _attr_unique_id='solar_astronomy_local_eclipses'
     def _event(self,e):
-        return CalendarEvent(start=e.peak,end=e.peak+timedelta(minutes=1),summary=f'Local solar eclipse ({e.kind})',description=f'Approximate visible maximum; geometric solar altitude {e.solar_altitude:.2f} degrees; one-minute marker, not duration.')
+        return CalendarEvent(start=e.peak,end=e.peak+timedelta(minutes=1),summary=f'Local solar eclipse ({e.kind})',description=f'Approximate maximum within two-diameter horizon clearance; geometric solar altitude {e.solar_altitude:.2f} degrees; one-minute marker, not duration.')
     @property
     def event(self):
         now=dt_util.utcnow()
