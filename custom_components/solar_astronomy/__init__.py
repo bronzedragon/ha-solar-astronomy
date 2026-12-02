@@ -14,21 +14,14 @@ class SolarCoordinator(DataUpdateCoordinator):
         super().__init__(hass,_LOGGER,name="Solar Astronomy",config_entry=entry,update_interval=timedelta(minutes=1))
         self.engine=engine
         self.annual_cache=[]
-        self.local_cache=[]
         self.annual_day=None
-        self.local_key=None
 
     async def _async_update_data(self):
         now=dt_util.utcnow()
-        cfg=self.hass.config
-        key=(now.date(),cfg.latitude,cfg.longitude,cfg.elevation)
         if self.annual_day != now.date():
             self.annual_cache=await self.hass.async_add_executor_job(self.engine.annual,now-timedelta(days=2),now+timedelta(days=400))
             self.annual_day=now.date()
-        if self.local_key != key:
-            self.local_cache=await self.hass.async_add_executor_job(self.engine.local,now-timedelta(days=2),now+timedelta(days=3),*key[1:])
-            self.local_key=key
-        return sorted(self.annual_cache+self.local_cache,key=lambda x:x[1])
+        return self.annual_cache
 
 async def async_setup_entry(hass,entry):
     from homeassistant.exceptions import ConfigEntryNotReady
