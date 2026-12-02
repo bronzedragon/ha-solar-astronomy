@@ -6,6 +6,7 @@ from homeassistant.util import dt as dt_util
 import logging
 from .engine import Engine
 from .eclipse import global_eclipses
+from .local_eclipse import local_eclipses
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
@@ -17,6 +18,9 @@ class SolarCoordinator(DataUpdateCoordinator):
         self.annual_cache=[]
         self.annual_day=None
         self.eclipse_cache=[]
+        self.local_cache=[]
+        self.local_key=None
+        self.local_until=None
 
     async def _async_update_data(self):
         now=dt_util.utcnow()
@@ -24,6 +28,13 @@ class SolarCoordinator(DataUpdateCoordinator):
             self.annual_cache=await self.hass.async_add_executor_job(self.engine.annual,now-timedelta(days=2),now+timedelta(days=400))
             self.eclipse_cache=await self.hass.async_add_executor_job(global_eclipses,self.engine,now-timedelta(days=2),now+timedelta(days=800))
             self.annual_day=now.date()
+        cfg=self.hass.config
+        key=(cfg.latitude,cfg.longitude,cfg.elevation)
+        if self.local_key != key or self.local_until is None or now >= self.local_until:
+            candidates=await self.hass.async_add_executor_job(global_eclipses,self.engine,now-timedelta(days=2),now+timedelta(days=3653))
+            self.local_cache=await self.hass.async_add_executor_job(local_eclipses,self.engine,candidates,*key)
+            self.local_key=key
+            self.local_until=now+timedelta(days=30)
         return self.annual_cache
 
 async def async_setup_entry(hass,entry):
