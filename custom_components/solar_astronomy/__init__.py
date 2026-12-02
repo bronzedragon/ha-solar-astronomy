@@ -5,6 +5,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 import logging
 from .engine import Engine
+from .eclipse import global_eclipses
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
@@ -15,11 +16,13 @@ class SolarCoordinator(DataUpdateCoordinator):
         self.engine=engine
         self.annual_cache=[]
         self.annual_day=None
+        self.eclipse_cache=[]
 
     async def _async_update_data(self):
         now=dt_util.utcnow()
         if self.annual_day != now.date():
             self.annual_cache=await self.hass.async_add_executor_job(self.engine.annual,now-timedelta(days=2),now+timedelta(days=400))
+            self.eclipse_cache=await self.hass.async_add_executor_job(global_eclipses,self.engine,now-timedelta(days=2),now+timedelta(days=800))
             self.annual_day=now.date()
         return self.annual_cache
 
