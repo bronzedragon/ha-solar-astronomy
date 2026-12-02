@@ -28,4 +28,11 @@ def test_visibility(setup,lat,lon,expected):
         assert len(found)==1
         assert found[0].kind==expected
         assert found[0].peak.date().isoformat()=="2024-04-08"
-        assert found[0].solar_altitude>0
+        assert found[0].solar_altitude >= found[0].minimum_altitude_deg
+        assert found[0].minimum_altitude_deg == pytest.approx(2*found[0].solar_diameter_deg)
+
+@pytest.mark.parametrize('altitude,expected',[(0.99,False),(1.0,True),(1.01,True)])
+def test_clearance_boundary(setup,altitude,expected):
+    import numpy as np
+    _,local,_=setup
+    assert bool(local.clearance(altitude,np.radians(0.25)) >= 0) == expected
