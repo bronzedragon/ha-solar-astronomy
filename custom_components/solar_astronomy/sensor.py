@@ -56,7 +56,7 @@ class LocalEclipseSensor(CoordinatorEntity,SensorEntity):
     @property
     def extra_state_attributes(self):
         event=self.upcoming
-        return {'scope':'local','engine':'skyfield_de440s_wgs84','experimental':True,'search_horizon_years':10,'eclipse_type':event.kind if event else None,'global_type':event.global_kind if event else None,'solar_altitude':event.solar_altitude if event else None,'horizon_model':'geometric_upper_limb'}
+        return {'scope':'local','engine':'skyfield_de440s_wgs84','experimental':True,'search_horizon_years':10,'eclipse_type':event.kind if event else None,'global_type':event.global_kind if event else None,'solar_altitude':event.solar_altitude if event else None,'horizon_model':'geometric_solar_centre','horizon_clearance_solar_diameters':2.0,'solar_diameter_deg':event.solar_diameter_deg if event else None,'minimum_solar_altitude_deg':event.minimum_altitude_deg if event else None}
 
 class LocalEclipseTypeSensor(LocalEclipseSensor):
     _attr_name='Solar Astronomy Next Local Solar Eclipse Type'
