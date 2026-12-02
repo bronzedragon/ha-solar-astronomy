@@ -1,3 +1,5 @@
+<p align="center"><img src="custom_components/solar_astronomy/brand/icon@2x.png" width="128" alt="Solar Astronomy brand icon"></p>
+
 # Solar Astronomy 0.2.0 — development prototype
 
 A custom Home Assistant integration that augments the native Sun integration using Skyfield and JPL DE440s.
