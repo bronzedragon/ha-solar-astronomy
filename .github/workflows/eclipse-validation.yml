@@ -16,4 +16,4 @@ jobs:
         with:
           path: de440s.bsp
           key: jpl-de440s-v1
-      - run: python -m pytest -v tests/test_eclipse_catalog.py
+      - run: python -m pytest -v tests/
