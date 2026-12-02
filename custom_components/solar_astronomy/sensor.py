@@ -4,6 +4,12 @@ from homeassistant.util import dt as dt_util
 from .engine import LABELS
 
 async def async_setup_entry(hass,entry,async_add_entities):
+    from homeassistant.helpers import entity_registry as er
+    registry = er.async_get(hass)
+    for key in ("solar_noon", "solar_midnight"):
+        entity_id = registry.async_get_entity_id("sensor", "solar_astronomy", f"solar_astronomy_{key}")
+        if entity_id and registry.async_get(entity_id).config_entry_id == entry.entry_id:
+            registry.async_remove(entity_id)
     async_add_entities([SolarSensor(entry.runtime_data,key) for key in LABELS])
 
 class SolarSensor(CoordinatorEntity,SensorEntity):
