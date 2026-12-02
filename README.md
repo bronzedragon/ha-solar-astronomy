@@ -1,4 +1,4 @@
-# Solar Astronomy 0.1.0 — development prototype
+# Solar Astronomy 0.1.1 — development prototype
 
 A custom Home Assistant integration that augments the native Sun integration using Skyfield and JPL DE440s.
 
@@ -6,15 +6,15 @@ A custom Home Assistant integration that augments the native Sun integration usi
 
 Copy `custom_components/solar_astronomy` into `/config/custom_components/` on Home Assistant, or add this repository to HACS as a custom Integration repository. Restart Core, then add Solar Astronomy under Settings > Devices & services.
 
-First setup downloads DE440s into `/config/solar_astronomy_data`; alternatively place the trusted `de440s.bsp` there beforehand. The integration uses HA latitude, longitude and elevation for local transits. UTC timestamps are displayed in HA's configured timezone.
+First setup downloads DE440s into `/config/solar_astronomy_data`; alternatively place the trusted `de440s.bsp` there beforehand. Annual events are geocentric; future eclipse calculations will use HA latitude, longitude and elevation. UTC timestamps are displayed in HA's configured timezone.
 
 ## Supported events
 
-Eight timestamp sensors: four seasonal events, perihelion, aphelion, solar noon and midnight. Annual events calendar only; marker duration one minute, not physical duration. No sunrise/sunset duplication.
+Six timestamp sensors: four seasonal events, perihelion and aphelion. Solar noon and midnight sensors are removed. Annual events calendar only; marker duration one minute, not physical duration. No sunrise/sunset duplication.
 
 ## Development status
 
-Prototype, not production validated. No PyEphem validation, eclipses, custom event bus, twilight or continuous measurements yet. No checksum verification or bounded calendar query cache yet. DE440s has finite coverage (1849–2150 approximately); queries outside coverage are unsupported. Not published in the default HACS catalog. HA and Skyfield runtime tests required before production. Version dependency must be verified against target HA Python environment.
+Prototype, not production validated. Solar eclipses are the next priority: global classification and local visibility/contact times. PyEphem verification is planned. Daily solar measurements, twilight and transit sensors are out of scope. No checksum verification or bounded calendar query cache yet. DE440s has finite coverage (1849–2150 approximately); queries outside coverage are unsupported. Not published in the default HACS catalog. HA and Skyfield runtime tests required before production. Version dependency must be verified against target HA Python environment.
 
 # ha-solar-astronomy
 Solar Astronomy
