@@ -1,16 +1,19 @@
 {
   "domain": "solar_astronomy",
   "name": "Solar Astronomy",
-  "version": "0.2.3",
-  "config_flow": true,
-  "documentation": "https://github.com/bronzedragon/ha-solar-astronomy",
-  "issue_tracker": "https://github.com/bronzedragon/ha-solar-astronomy/issues",
-  "iot_class": "local_polling",
-  "requirements": [
-    "skyfield==1.54"
+  "categories": [
+    "productivity_information.calendars_todos"
   ],
   "codeowners": [
     "@bronzedragon"
   ],
-  "integration_type": "service"
+  "config_flow": true,
+  "documentation": "https://github.com/bronzedragon/ha-solar-astronomy",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/bronzedragon/ha-solar-astronomy/issues",
+  "requirements": [
+    "skyfield==1.54"
+  ],
+  "version": "0.2.3"
 }
