@@ -3,17 +3,35 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   reference:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - run: pip install skyfield==1.54 pytest
-      - uses: actions/cache@v4
+      - name: Install test dependencies from manifest
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          with open("custom_components/solar_astronomy/manifest.json") as f:
+              requirements = json.load(f)["requirements"]
+          subprocess.check_call([sys.executable, "-m", "pip", "install", *requirements, "pytest"])
+          PY
+      - run: python -m compileall -q custom_components tests
+      - uses: actions/cache@v5
         with:
           path: de440s.bsp
           key: jpl-de440s-v1
-      - run: python -m pytest -v tests/
+      - run: python -m pytest -v --strict-markers tests/
