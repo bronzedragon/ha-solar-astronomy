@@ -1,0 +1,72 @@
+name: Publish release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact manifest version (without v prefix)"
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: solar-astronomy-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify branch, version, files and successful checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          version = os.environ["VERSION"]
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Expected x.y.z"
+          root = Path("custom_components/solar_astronomy")
+          assert json.loads((root / "manifest.json").read_text())["version"] == version
+          for name in ("__init__.py", "config_flow.py", "engine.py", "eclipse.py", "local_eclipse.py", "sensor.py", "calendar.py", "brand/icon.png", "brand/icon@2x.png"):
+              assert (root / name).is_file(), name
+          for name in ("LICENSE", "README.md", "CHANGELOG.md", "hacs.json"):
+              assert Path(name).is_file(), name
+          PY
+          for workflow in eclipse-validation.yml hacs.yml hassfest.yml ha-compatibility.yml lint.yml codeql.yml; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&event=push&branch=main" --jq '.workflow_runs | first | .conclusion // "missing"')
+            test "$result" = success || { echo "$workflow: $result"; exit 1; }
+          done
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publish exact validated commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag already exists"; exit 1
+          else
+            code=$?
+            test "$code" = 2
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Solar Astronomy $tag" --generate-notes

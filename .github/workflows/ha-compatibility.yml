@@ -1,0 +1,45 @@
+name: Home Assistant compatibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lifecycle:
+    name: HA lifecycle (${{ matrix.channel }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.channel == 'beta' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: baseline
+            package: pytest-homeassistant==2026.11.3
+          - channel: stable
+            package: pytest-homeassistant
+          - channel: beta
+            package: pytest-homeassistant --pre
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Install HA test harness
+        env:
+          TEST_PACKAGE: ${{ matrix.package }}
+        run: |
+          python -m pip install $TEST_PACKAGE
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -m pip show homeassistant pytest-homeassistant
+      - run: python -m pytest -v --strict-markers ha_tests/
