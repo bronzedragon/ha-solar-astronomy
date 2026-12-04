@@ -30,7 +30,7 @@ jobs:
           subprocess.check_call([sys.executable, "-m", "pip", "install", *requirements, "pytest"])
           PY
       - run: python -m compileall -q custom_components tests
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: de440s.bsp
           key: jpl-de440s-v1
